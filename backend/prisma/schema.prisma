@@ -1,0 +1,106 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum EmailStatus {
+  SCHEDULED
+  QUEUED
+  PROCESSING
+  SENT
+  FAILED
+  CANCELLED
+}
+
+enum EmailLogType {
+  CREATED
+  QUEUED
+  PROCESSING
+  SENT
+  FAILED
+  RESCHEDULED
+  CANCELLED
+}
+
+model User {
+  id           String  @id @default(uuid())
+  googleId     String? @unique
+  name         String?
+  email        String  @unique
+  picture      String?
+  passwordHash String?
+
+  senderAccounts SenderAccount[]
+  emailJobs      EmailJob[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model SenderAccount {
+  id                 String  @id @default(uuid())
+  email              String
+  displayName        String?
+  hourlyLimit        Int     @default(100)
+  minIntervalSeconds Int     @default(1)
+  isActive           Boolean @default(true)
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  emailJobs EmailJob[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([userId, email])
+  @@index([userId])
+}
+
+model EmailJob {
+  id             String      @id @default(uuid())
+  idempotencyKey String      @unique
+  recipientEmail String
+  subject        String
+  body           String      @db.Text
+  scheduledAt    DateTime
+  status         EmailStatus @default(SCHEDULED)
+
+  attempts   Int       @default(0)
+  sentAt     DateTime?
+  lastError  String?   @db.Text
+  queueJobId String?   @unique
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  senderAccountId String
+  senderAccount   SenderAccount @relation(fields: [senderAccountId], references: [id], onDelete: Cascade)
+
+  logs EmailLog[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([status, scheduledAt])
+  @@index([senderAccountId, status])
+  @@index([userId, createdAt])
+}
+
+model EmailLog {
+  id       String       @id @default(uuid())
+  type     EmailLogType
+  message  String?
+  metadata Json?
+
+  emailJobId String
+  emailJob   EmailJob @relation(fields: [emailJobId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+
+  @@index([emailJobId, createdAt])
+}
