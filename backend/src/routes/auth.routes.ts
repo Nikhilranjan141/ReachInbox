@@ -142,16 +142,18 @@ router.get("/google/callback", async (req, res) => {
     const { code, state, error } = req.query;
 
     if (typeof state !== "string") {
-      return res.status(400).send("Invalid Google OAuth callback");
-    }
+  return res.status(400).send("Invalid Google OAuth callback");
+}
 
-    const stateValue = await redisConnection.get(
-      `google-oauth-state:${state}`
-    );
+const stateValue = await redisConnection.get(
+  `google-oauth-state:${state}`
+);
 
-    if (!stateValue) {
-      return res.status(400).send("Invalid or expired Google OAuth state");
-    }
+console.log("OAuth state exists:", !!stateValue);
+
+if (!stateValue) {
+  return res.status(400).send("Invalid or expired Google OAuth state");
+}
 
     await redisConnection.del(`google-oauth-state:${state}`);
 
