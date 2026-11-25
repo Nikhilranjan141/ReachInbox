@@ -106,11 +106,21 @@ router.get("/google", async (req, res) => {
     const state = randomBytes(16).toString("hex");
 
     await redisConnection.set(
-      `google-oauth-state:${state}`,
-      JSON.stringify({ returnTo }),
-      "EX",
-      600
-    );
+  `google-oauth-state:${state}`,
+  JSON.stringify({ returnTo }),
+  "EX",
+  600
+);
+
+const savedState = await redisConnection.get(
+  `google-oauth-state:${state}`
+);
+
+if (!savedState) {
+  throw new Error("Google OAuth state could not be saved in Redis");
+}
+
+console.log("Google OAuth state saved successfully");
 
     const url = googleClient.generateAuthUrl({
       access_type: "offline",
