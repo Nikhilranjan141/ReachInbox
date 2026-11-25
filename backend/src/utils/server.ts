@@ -26,7 +26,7 @@ createBullBoard({
 
 app.use(
   cors({
-    origin: process.env.FRONTEND_URL || "https://reachinbox-1bg2.onrender.com",
+    origin: "https://reachinbox-1bg2.onrender.com",
     credentials: true,
   })
 );
