@@ -10,7 +10,7 @@ import {
 } from "../services/passwordAuth.service";
 
 const router = Router();
-const frontendUrl = process.env.FRONTEND_URL || "http://localhost:5173";
+const frontendUrl = process.env.FRONTEND_URL || "https://reachinbox-1bg2.onrender.com";
 const sessionCookieName = "reachinbox_session";
 const sessionMaxAgeSeconds = 7 * 24 * 60 * 60;
 const allowedReturnPaths = new Set([
