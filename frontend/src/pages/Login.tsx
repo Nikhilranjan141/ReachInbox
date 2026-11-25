@@ -161,8 +161,7 @@ export default function Login() {
         </form>
 
         <p className="mt-4 text-center text-xs text-slate-500">
-          Google account ke liye pehle Google se login karke Settings mein
-          password set karein.
+          
         </p>
       </section>
     </main>
