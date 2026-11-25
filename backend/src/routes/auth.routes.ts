@@ -34,20 +34,28 @@ function getSessionToken(req: Request) {
   return sessionCookie?.trim().slice(sessionCookieName.length + 1) || null;
 }
 
+
 function setSessionCookie(res: Response, token: string) {
-  const secure = process.env.NODE_ENV === "production" ? "; Secure" : "";
-  res.setHeader(
-    "Set-Cookie",
-    `${sessionCookieName}=${token}; HttpOnly; SameSite=Lax; Path=/; Max-Age=${sessionMaxAgeSeconds}${secure}`
-  );
+  const isProduction = process.env.NODE_ENV === "production";
+
+  res.cookie(sessionCookieName, token, {
+    httpOnly: true,
+    secure: isProduction,
+    sameSite: isProduction ? "none" : "lax",
+    path: "/",
+    maxAge: sessionMaxAgeSeconds * 1000,
+  });
 }
 
 function clearSessionCookie(res: Response) {
-  const secure = process.env.NODE_ENV === "production" ? "; Secure" : "";
-  res.setHeader(
-    "Set-Cookie",
-    `${sessionCookieName}=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0${secure}`
-  );
+  const isProduction = process.env.NODE_ENV === "production";
+
+  res.clearCookie(sessionCookieName, {
+    httpOnly: true,
+    secure: isProduction,
+    sameSite: isProduction ? "none" : "lax",
+    path: "/",
+  });
 }
 
 function redirectToFrontend(
